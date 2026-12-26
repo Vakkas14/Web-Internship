@@ -1,0 +1,10 @@
+{
+  "name": "database",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Supabase sample data",
+  "type": "module",
+  "scripts": {
+    "import": "node seeder.js"
+  }
+}
