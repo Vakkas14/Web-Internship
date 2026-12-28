@@ -1,7 +1,7 @@
 import { useState, useContext, useEffect } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { SlidersHorizontal, ChevronDown, ArrowDownUp, X } from 'lucide-react';
-import axios from 'axios';
+import { cachedCatalog, loadCatalog } from '../catalog';
 import Hero from '../components/Hero';
 import ProductCard from '../components/ProductCard';
 import AnnouncementModal from '../components/AnnouncementModal';
@@ -11,19 +11,17 @@ export default function HomeScreen() {
   const { keyword, pageNumber } = useParams();
   const [params, setParams] = useSearchParams();
   const { saved, ready } = useContext(Shop);
-  const [catalog, setCatalog] = useState(null);
+  const [catalog, setCatalog] = useState(cachedCatalog);
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
   const [filters, setFilters] = useState(false);
   useEffect(() => {
-    const controller = new AbortController();
-    axios
-      .get('/api/products/catalog', { signal: controller.signal })
-      .then(({ data }) => setCatalog(data))
-      .catch((error) => {
-        if (!axios.isCancel(error)) setFailed(true);
-      });
-    return () => controller.abort();
+    let active = true;
+    loadCatalog().then(
+      (data) => { if (active) setCatalog(data); },
+      () => { if (active) setFailed(true); },
+    );
+    return () => { active = false; };
   }, [retry]);
   const query = params.get('q') || keyword || '';
   const studio = params.has('studio');
@@ -37,7 +35,7 @@ export default function HomeScreen() {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
     else next.delete(key);
-    next.delete('page');
+    if (key !== 'page') next.delete('page');
     setParams(next, { preventScrollReset: true });
   }
   if (failed)
@@ -73,7 +71,7 @@ export default function HomeScreen() {
   if (sort === 'rating') products.sort((a, b) => b.rating - a.rating);
   if (sort === 'latest') products.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
   const pages = Math.ceil(products.length / 8);
-  const page = Math.max(1, Math.min(pages, Number(params.get('page') || pageNumber) || 1));
+  const page = Math.max(1, Math.min(pages, Math.floor(Number(params.get('page') || pageNumber)) || 1));
   const heading = wishlist
     ? 'Wishlist'
     : studio

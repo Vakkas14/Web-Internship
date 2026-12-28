@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Forma — Design-led electronics</title>
     <script>
+      if (/^\/(?:$|search\/|page\/)/.test(location.pathname)) {
+        const preload = document.createElement('link')
+        preload.rel = 'preload'
+        preload.as = 'fetch'
+        preload.crossOrigin = 'anonymous'
+        preload.href = __CATALOG_URL__
+        document.head.append(preload)
+      }
       if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
         document.documentElement.classList.add('dark')
       } else {

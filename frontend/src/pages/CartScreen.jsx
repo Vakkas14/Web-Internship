@@ -60,6 +60,8 @@ const CartScreen = () => {
                 </div>
                 <div className="flex items-center bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-700">
                   <button 
+                    aria-label={'Decrease quantity for ' + item.name}
+                    disabled={item.qty <= 1}
                     onClick={() => dispatch(addToCart({ ...item, qty: Math.max(1, item.qty - 1) }))}
                     className="p-2 hover:bg-slate-100 dark:bg-slate-700"
                   >
@@ -67,6 +69,8 @@ const CartScreen = () => {
                   </button>
                   <span className="w-8 text-center font-bold text-slate-900 dark:text-white">{item.qty}</span>
                   <button 
+                    aria-label={'Increase quantity for ' + item.name}
+                    disabled={item.qty >= item.countInStock}
                     onClick={() => dispatch(addToCart({ ...item, qty: Math.min(item.countInStock, item.qty + 1) }))}
                     className="p-2 hover:bg-slate-100 dark:bg-slate-700"
                   >
@@ -77,6 +81,7 @@ const CartScreen = () => {
                   ${(item.price * item.qty).toFixed(2)}
                 </div>
                 <button 
+                  aria-label={'Remove ' + item.name + ' from bag'}
                   onClick={() => removeFromCartHandler(item._id)}
                   className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"
                 >

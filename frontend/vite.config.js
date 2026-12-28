@@ -1,9 +1,20 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// https://vitejs.dev/config/
+let apiBase;
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: 'catalog-preload',
+      configResolved(config) {
+        apiBase = (config.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+      },
+      transformIndexHtml(html) {
+        return html.replace('__CATALOG_URL__', () => JSON.stringify(apiBase + '/api/products/catalog'));
+      },
+    },
+  ],
   server: {
     proxy: {
       '/api': 'http://localhost:5000',
